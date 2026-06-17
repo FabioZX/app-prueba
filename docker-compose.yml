@@ -1,0 +1,31 @@
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: dgii-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "Password123!"
+    ports:
+      - "1434:1433"
+
+  api:
+    build:
+      context: .
+      dockerfile: DGII.API/Dockerfile
+    container_name: dgii-api
+    ports:
+      - "5069:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - sqlserver
+
+  frontend:
+    build:
+      context: ./DGII.Frontend
+    container_name: dgii-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
